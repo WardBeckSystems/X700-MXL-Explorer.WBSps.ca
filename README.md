@@ -569,7 +569,7 @@ ITU-R BS.1770 (`rust/src/loudness.rs`):
 | `rust/src/scan.rs` | The domain scan: the flow definitions, the headers, the state of each flow |
 | `rust/src/meter.rs` | The meters: the ring reader, the GStreamer reader, the history, start and stop |
 | `rust/src/loudness.rs` | BS.1770 K-weighting, momentary and short-term loudness, the peaks |
-| `rust/src/gst.rs` | Finds gst-launch-1.0, libmxl and mxlsrc; starts the reader child |
+| `rust/src/gstreamer.rs` | Finds gst-launch-1.0, libmxl and mxlsrc; starts the reader child |
 | `rust/src/plugin.rs` | The plugin for the Tap host: the routes and the device |
 | `rust/examples/use_it.rs` | The loudness meter on its own, in some ten lines |
 | `rust/build.rs` | Writes the plugin's endpoint catalogue |

@@ -1,5 +1,5 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! The plugin that connects MXL DOMAIN EXPLORER to the Tap host: GET /api/mxl/explorer and
+//! The plugin that connects MXL (Media eXchange Layer) DOMAIN EXPLORER to the Tap host: GET /api/mxl/explorer and
 //! GET /api/mxl/explorer/flow, and its device (the flows that its meters read).
 //!
 //! Why a separate file: the host contract (wbs_plugin) is one job, apart from the explorer (lib.rs). The host calls
@@ -38,8 +38,8 @@ impl Plugin for ExplorerPlugin {
         match path {
             "/api/mxl/explorer" => Some(Ok(json_reply(&crate::explorer(query)))),
             "/api/mxl/explorer/flow" => Some(Ok(match crate::flow(query) {
-                Ok(v) => json_reply(&v),
-                Err(e) => json_error(404, &e),
+                Ok(reply) => json_reply(&reply),
+                Err(flow_error) => json_error(404, &flow_error),
             })),
             _ => None,
         }
