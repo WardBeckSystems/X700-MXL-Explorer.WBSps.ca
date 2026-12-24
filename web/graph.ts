@@ -10,7 +10,7 @@
  *
  * Why a separate file: drawing only; index.ts gives the points.
  */
-import { DM_GREEN, DM_YELLOW, DM_RED } from '../../src/views/xtm/lib/dot-name';
+import { DOT_MATRIX_GREEN, DOT_MATRIX_YELLOW, DOT_MATRIX_RED } from '../../src/views/xtm/lib/dot-name';
 import type { Point } from './explorer';
 
 /** The bottom and the top of the scale, in LUFS. Why: the speech and programme range of a broadcast flow. */
@@ -41,7 +41,7 @@ export function drawGraph(canvas: HTMLCanvasElement, points: Point[], pointCount
     context.fillStyle = GRID_TEXT;
     context.fillText(String(loudness), 2, vertical(loudness) + 1);
   }
-  context.strokeStyle = DM_RED;
+  context.strokeStyle = DOT_MATRIX_RED;
   context.setLineDash([3, 3]);
   context.beginPath(); context.moveTo(0, vertical(-23) + 0.5); context.lineTo(width, vertical(-23) + 0.5); context.stroke();
   context.setLineDash([]);
@@ -61,6 +61,6 @@ export function drawGraph(canvas: HTMLCanvasElement, points: Point[], pointCount
     });
     context.stroke();
   };
-  line(DM_YELLOW, 1);
-  line(DM_GREEN, 0);
+  line(DOT_MATRIX_YELLOW, 1);
+  line(DOT_MATRIX_GREEN, 0);
 }
