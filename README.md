@@ -107,7 +107,7 @@ FLOW:
 |---|---|
 | FLOW | The flow's label, on two rows (green while it writes). |
 | Fields | FORMAT (`WBS` or `MXL` and the media type), RATE, LAST WRITE, WRITES/S (WBS flows), SAMPLES/S, LAST READ (official flows), METER (`RING`, `GSTREAMER` or `NOT AUDIO`). |
-| PEAK | One micro POD-22 bar for each channel (max. 8), in pairs: the highest sample of each 200 ms. |
+| PEAK | One micro POD-22 bar for each channel (max. 8), in pairs. The bar shows the highest sample of each 200 ms. The peak mark shows the true peak. |
 | LOUDNESS LUFS | `M`: momentary loudness (400 ms). `S`: short-term loudness (3 s). `--` = silence or a window that is not full. |
 | Graph | 5 minutes of M (green) and S (yellow), −60 … 0 LUFS. The dashed line is −23 LUFS (EBU R 128). |
 
@@ -253,7 +253,7 @@ GET /api/mxl/explorer[?domain=<id>]
 GET /api/mxl/explorer/flow?domain=<id>&flow=<id>[&since=<n>]
   {…the flow's fields, domain, description,
    metering: {source: "ring" | "gstreamer" | null, running_s, frames, error},
-   peak_dbfs: [dBFS | null, …], momentary_lufs, short_term_lufs,
+   peak_dbfs: [dBFS | null, …], tp_dbtp: [dBTP | null, …], momentary_lufs, short_term_lufs,
    history: {every_ms: 200, max: 1500, next, from, points: [[M, S], …]}}
 ```
 
@@ -262,6 +262,7 @@ GET /api/mxl/explorer/flow?domain=<id>&flow=<id>[&since=<n>]
 - `format` of a domain is `wbs`, `mxl`, `mixed` or `empty`.
 - `since=<n>` gives only the history points after point `n` (`next` of the last reply). `from` is the number of the
   first point sent.
+- `peak_dbfs` is the sample peak. `tp_dbtp` is the true peak (ITU-R BS.1770-4, 4 × oversampling).
 - A flow that is not audio is listed but not metered (`metering.error`).
 - The second GET is a read of the flow. A flow of the Tap that nothing has read has no ring yet. The GET gives it
   one.
@@ -279,41 +280,41 @@ Crate [`wbs-mxl-explorer`](https://github.com/WardBeckSystems/X700-MXL-Explorer.
 
 | Public item | What it does |
 |---|---|
-| `const SHORT_BLOCKS: usize = 30` (`loudness`) | Short-term window in 100 ms blocks. |
-| `const MOMENTARY_BLOCKS: usize = 4` (`loudness`) | Momentary window in 100 ms blocks. |
+| `const SHORT_BLOCKS: usize = 30` (`loudness`) | Short-term window in 100 millisecond blocks. |
+| `const MOMENTARY_BLOCKS: usize = 4` (`loudness`) | Momentary window in 100 millisecond blocks. |
 | `struct Biquad` (`loudness`) | One biquad, direct form II transposed, in f64. |
-| `fn run(&mut self, x: f64) -> f64` (`loudness`, `Biquad`) | Filters one sample. |
-| `fn k_weighting(fs: f64) -> [Biquad; 2]` (`loudness`) | The two K-weighting stages for sample rate `fs` (Hz). |
+| `fn run(&mut self, input: f64) -> f64` (`loudness`, `Biquad`) | Filters one sample. |
+| `fn weighting_filters(sample_rate: f64) -> [Biquad; 2]` (`loudness`) | The two K-weighting stages for sample rate `sample_rate` (hertz). |
 | `fn weights(channels: usize) -> Vec<f64>` (`loudness`) | The weight of each channel of a flow `channels` wide. |
-| `fn lufs(ms: f64) -> f64` (`loudness`) | Loudness in LUFS of a weighted mean square. |
+| `fn lufs(mean_square: f64) -> f64` (`loudness`) | Loudness in LUFS of a weighted mean square. |
 | `struct Loudness` (`loudness`) | A BS.1770 loudness meter for one flow. |
-| `fn new(rate: f64, channels: usize) -> Loudness` (`loudness`, `Loudness`) | Makes a meter for `channels` channels at `rate` Hz. |
+| `fn new(rate: f64, channels: usize) -> Loudness` (`loudness`, `Loudness`) | Makes a meter for `channels` channels at `rate` hertz. |
 | `fn feed(&mut self, planar: &[Vec<f32>])` (`loudness`, `Loudness`) | Feeds planar samples (one slice for each channel, all the same length). |
-| `fn momentary(&self) -> Option<f64>` (`loudness`, `Loudness`) | Momentary loudness (400 ms) in LUFS. |
-| `fn short_term(&self) -> Option<f64>` (`loudness`, `Loudness`) | Short-term loudness (3 s) in LUFS. |
+| `fn momentary(&self) -> Option<f64>` (`loudness`, `Loudness`) | Momentary loudness (400 milliseconds) in LUFS. |
+| `fn short_term(&self) -> Option<f64>` (`loudness`, `Loudness`) | Short-term loudness (3 seconds) in LUFS. |
 | `fn take_peaks(&mut self) -> Vec<f32>` (`loudness`, `Loudness`) | The sample peak of each channel since the last call, and a new start. |
 | `fn take_true_peaks(&mut self) -> Vec<f32>` (`loudness`, `Loudness`) | The true peak (BS.1770-4 Annex 2, 4× oversampled) of each channel since the last call, and a new start. |
 | `fn plug()` | Plugs MXL DOMAIN EXPLORER into the host. |
-| `const ACTIVE_MS: u64 = 2000` (`scan`) | A flow is active while its last write is younger than this, in ms. |
+| `const ACTIVE_MILLISECONDS: u64 = 2000` (`scan`) | A flow is active while its last write is younger than this, in milliseconds. |
 | `const WBS_MAGIC: u32 = 0x4D58_4C31` (`scan`) | "MXL1", the first 4 bytes of a WBS `ring.header`. |
 | `enum Format` (`scan`) | The format of a flow or a domain. |
-| `fn name(self) -> &'static str` (`scan`, `Format`) | Gives the name the API uses. |
-| `struct FlowDef` (`scan`) | What `flow_def.json` says about a flow. |
-| `fn is_audio(&self) -> bool` (`scan`, `FlowDef`) | True for an audio flow. |
-| `fn parse_def(text: &str, format: Format, dir: &Path) -> Option<FlowDef>` (`scan`) | Reads a flow's `flow_def.json` in the given format. |
+| `fn name(self) -> &'static str` (`scan`, `Format`) | Gives the name the API (Application Programming Interface) uses. |
+| `struct FlowDefinition` (`scan`) | What `flow_def.json` says about a flow. |
+| `fn is_audio(&self) -> bool` (`scan`, `FlowDefinition`) | True for an audio flow. |
+| `fn parse_definition(text: &str, format: Format, folder: &Path) -> Option<FlowDefinition>` (`scan`) | Reads a flow's `flow_def.json` in the given format. |
 | `struct Runtime` (`scan`) | What the flow's header says now. |
-| `fn runtime(def: &FlowDef) -> Option<Runtime>` (`scan`) | Reads the runtime counters of a flow. |
+| `fn runtime(definition: &FlowDefinition) -> Option<Runtime>` (`scan`) | Reads the runtime counters of a flow. |
 | `struct Domain` (`scan`) | One domain as found. |
 | `fn format(&self) -> &'static str` (`scan`, `Domain`) | Gives the domain's format: "wbs", "mxl", "mixed" or "empty". |
 | `struct Scanner` (`scan`) | The scanner: the definitions read so far (by file time) and the counters of the last scan. |
 | `fn domains(&mut self, base: &Path) -> Vec<Domain>` (`scan`, `Scanner`) | Lists each domain under `base` and each flow in it. |
-| `fn state(&mut self, def: &FlowDef, now_tai: u64) -> Value` (`scan`, `Scanner`) | Gives the state of one flow now: active, age, write rate, head, and the rates measured since the last scan. |
-| `const COEF: [[f64; 12]; 4]` (`truepeak`) | The 48 coefficients of BS.1770-4 Annex 2: `COEF[p][k]` = phase p, tap k (tap k multiplies the sample k back). |
+| `fn state(&mut self, definition: &FlowDefinition, now_tai: u64) -> Value` (`scan`, `Scanner`) | Gives the state of one flow now: active, age, write rate, head, and the rates measured since the last scan. |
+| `const COEFFICIENTS: [[f64; 12]; 4]` (`truepeak`) | The 48 coefficients of BS.1770-4 Annex 2: `COEFFICIENTS[phase][tap]` (tap `tap` multiplies the sample `tap` back). |
 | `struct TruePeak` (`truepeak`) | The interpolator of one channel: the last 12 samples, written twice so a window is always contiguous. |
 | `fn new() -> TruePeak` (`truepeak`, `TruePeak`) | A cleared interpolator. |
-| `fn step(&mut self, x: f32) -> f32` (`truepeak`, `TruePeak`) | Pushes one sample and gives its true peak magnitude (linear). |
-| `fn block(&mut self, x: &[f32]) -> f32` (`truepeak`, `TruePeak`) | The largest true peak of `x` (linear). |
-| `fn dbtp(p: f32) -> Option<f64>` (`truepeak`) | dBTP of a linear true peak; None at silence. |
+| `fn step(&mut self, sample: f32) -> f32` (`truepeak`, `TruePeak`) | Pushes one sample and gives its true peak magnitude (linear). |
+| `fn block(&mut self, samples: &[f32]) -> f32` (`truepeak`, `TruePeak`) | The largest true peak of `samples` (linear). |
+| `fn decibels_true_peak(true_peak: f32) -> Option<f64>` (`truepeak`) | Decibels true peak of a linear true peak; None at silence. |
 | `fn base() -> PathBuf` | The shared-memory base. |
 | `fn explorer(query: &str) -> Value` | GET /api/mxl/explorer: `{base, gst, domains: [{id, label, path, format, aliases, flow_count, active_count, flows}]}`. |
 | `fn flow(query: &str) -> Result<Value, String>` | GET /api/mxl/explorer/flow?domain=&flow=[&since=]: the flow's state and its meter's readout. |
@@ -420,9 +421,9 @@ Crate [`wbs-aes67`](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/tree/
 | Export | File | What it is |
 |---|---|---|
 | `const explorer` | [web/explorer.ts](web/explorer.ts) | The one state of the explorer. |
-| `drawGraph(cv, points, max)` | [web/graph.ts](web/graph.ts) | Draws `points` (oldest first, `max` = 5 minutes) on `cv`, at the canvas's shown size. |
-| `age(ms)` | [web/index.ts](web/index.ts) | A time in ms as a short age: 12 MS, 5 S, 12 MIN, 3 H, 2 D. |
-| `shape(f)` | [web/index.ts](web/index.ts) | A flow's rate and width: "48K 2CH", "44.1K 1CH", "VIDEO 30FPS". |
+| `drawGraph(canvas, points, pointCount)` | [web/graph.ts](web/graph.ts) | Draws `points` (oldest first, `pointCount` = 5 minutes) on `canvas`, at the canvas's shown size. |
+| `age(milliseconds)` | [web/index.ts](web/index.ts) | A time in milliseconds as a short age (on the screen: `12 MS`, `5 S`, `12 MIN`, `3 H`, `2 D`). |
+| `shape(flow)` | [web/index.ts](web/index.ts) | A flow's rate and width: "48K 2CH", "44.1K 1CH", "VIDEO 30FPS". |
 | `class MxlExplorerView` | [web/index.ts](web/index.ts) | The view of MXL DOMAIN EXPLORER: it draws the bay, fills the lists, moves the meter and handles the clicks. |
 
 `data-*` handles (the code looks for them): `data-mxe-age`, `data-mxe-alarm`, `data-mxe-back`, `data-mxe-bars`, `data-mxe-domain`, `data-mxe-f`, `data-mxe-fields`, `data-mxe-flow`, `data-mxe-flows-title`, `data-mxe-graph`, `data-mxe-gst`, `data-mxe-list`, `data-mxe-m`, `data-mxe-name`, `data-mxe-next`, `data-mxe-page`, `data-mxe-s`, `data-title`.
@@ -449,9 +450,9 @@ use wbs_mxl_explorer::loudness::Loudness;
 
 fn main() {
     let rate = 48_000.0;
-    let tone: Vec<f32> = (0..144_000).map(|n| 0.1 * (std::f32::consts::TAU * 1000.0 * (n % 48) as f32 / 48_000.0).sin()).collect();
+    let tone: Vec<f32> = (0..144_000).map(|sample_index| 0.1 * (std::f32::consts::TAU * 1000.0 * (sample_index % 48) as f32 / 48_000.0).sin()).collect();
     let mut meter = Loudness::new(rate, 2);
-    meter.feed(&[tone.clone(), tone]); // one Vec for each channel, all the same length
+    meter.feed(&[tone.clone(), tone]); // one vector for each channel, all the same length
     println!("M {:.1} LUFS, S {:.1} LUFS", meter.momentary().unwrap(), meter.short_term().unwrap()); // −20.0, −20.0
     println!("peaks {:?}", meter.take_peaks()); // 0.1 on each channel
 }
@@ -479,7 +480,7 @@ npm install && npx vite
 - **As a face**: the XTM mounts this repo as `MXL-Explorer.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/app.ts`):
 
   ```ts
-  mountLazy(mxlexplorerStageEl, () => import('../MXL-Explorer.WBSps.ca/web'), (m, el) => new m.MxlExplorerView(el).build());
+  mountLazy(mxlexplorerStageElement, () => import('../MXL-Explorer.WBSps.ca/web'), (loaded, element) => new loaded.MxlExplorerView(element).build());
   ```
 - **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
 <!-- /made:reuse -->
@@ -569,6 +570,7 @@ ITU-R BS.1770 (`rust/src/loudness.rs`):
 | `rust/src/scan.rs` | The domain scan: the flow definitions, the headers, the state of each flow |
 | `rust/src/meter.rs` | The meters: the ring reader, the GStreamer reader, the history, start and stop |
 | `rust/src/loudness.rs` | BS.1770 K-weighting, momentary and short-term loudness, the peaks |
+| `rust/src/truepeak.rs` | The true peak of BS.1770-4 |
 | `rust/src/gstreamer.rs` | Finds gst-launch-1.0, libmxl and mxlsrc; starts the reader child |
 | `rust/src/plugin.rs` | The plugin for the Tap host: the routes and the device |
 | `rust/examples/use_it.rs` | The loudness meter on its own, in some ten lines |
@@ -579,6 +581,39 @@ ITU-R BS.1770 (`rust/src/loudness.rs`):
 | `web/mxl-explorer.css` | The face's styles |
 | `module.json` | The cards: the number, the guide and the core code of each face |
 | `test/module-test.json` | The checks for `tools/module-test.mjs` (see [TEST.md](TEST.md)) |
+
+## MIDI 2.0
+
+The profile is a draft: [midi/README.md](midi/README.md) and [midi/profile.json](midi/profile.json). MIDI means Musical
+Instrument Digital Interface. The profile lists the two plugins (`mxl-explorer`, `aes67`). They declare no parameter.
+
+## Install
+
+This module is part of the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap). You do not
+install it alone.
+
+1. Install the Tap. On Linux:
+
+   ```sh
+   curl -LO https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest/download/ward-beck-audio-tap-linux.tar.gz
+   tar xzf ward-beck-audio-tap-linux.tar.gz
+   cd ward-beck-audio-tap-linux
+   bash install.sh
+   ```
+
+2. Or build the Tap from source:
+
+   ```sh
+   git clone --recursive https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap && cd Ward-Beck-Audio-Tap
+   linux/run.sh       # build and run
+   linux/install.sh   # install your build as a user service
+   ```
+
+3. Make sure that the Tap answers: `curl -s localhost:8467/api/mxl/explorer`.
+4. Open <https://xtm.wbsps.ca>. The face is part of the XTM.
+
+The Linux build is the proven build. The Windows and macOS builds are developer previews. An official MXL (Media eXchange Layer) flow also
+needs GStreamer and `mxlsrc` (see [The two flow formats](#the-two-flow-formats)).
 
 ## Licence
 
