@@ -53,3 +53,11 @@ You need GStreamer with `mxlsrc` (see [README.md](README.md#the-two-flow-formats
 Last test by hand: 2026-12-12, without the Tap (the ignored test above). `wbs-flow-ref-tone` read −18.0 dBFS on 6
 peaks and −13.4 LUFS M and S. An official flow written by `mxlsink` (1 kHz, −20 dBFS, 2 channels) read through
 `mxlsrc`: −20.0 dBFS peaks, −20.0 LUFS M and S, active, age 23 ms.
+
+## Test this repository alone
+
+A clone of this repository is enough: the shared crates come from git. On Linux, first install `libasound2-dev libudev-dev pkg-config`.
+
+```sh
+cargo test --locked --manifest-path rust/Cargo.toml
+```
