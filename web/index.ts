@@ -20,11 +20,11 @@
  */
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { dotName, setDotName, setDotAlarm, clearDotAlarm } from '../../src/views/xtm/lib/dot-name';
-import { esc } from '../../src/modules/wbs-module';
 import { putText } from '../../src/modules/visible-loop';
 import { Pod22Rack8 } from '../../src/meters/pod22';
 import { explorer, type Domain, type Flow, type FlowDetail } from './explorer';
 import { drawGraph } from './graph';
+import { escapeMarkup } from '../../src/core/escape-markup';
 
 /** Characters of a domain's name. Why: the DOMAINS module is two widths; its rows keep room for the counts. */
 const DOMAIN_COLUMNS = 22;
@@ -133,7 +133,7 @@ export class MxlExplorerView {
    */
   build(): this {
     this.element.innerHTML = bayHtml();
-    this.element.querySelector('[data-mxe-fields]')!.innerHTML = FIELDS.map(([key, label, tip]) => `<div title="${esc(tip)}"><b>${label}</b><span data-mxe-f="${key}">--</span></div>`).join('');
+    this.element.querySelector('[data-mxe-fields]')!.innerHTML = FIELDS.map(([key, label, tip]) => `<div title="${escapeMarkup(tip)}"><b>${label}</b><span data-mxe-f="${key}">--</span></div>`).join('');
     explorer.onChange(() => this.paint());
     explorer.watch(this.element);
     this.element.addEventListener('click', (clickEvent) => this.click(clickEvent));
@@ -210,7 +210,7 @@ export class MxlExplorerView {
     this.element.querySelector('[data-mxe-list="domains"]')!.innerHTML = rows.map((domain) => {
       const openNow = domain.id === explorer.open, live = domain.active_count > 0;
       const title = `${domain.label} (${domain.id})${domain.aliases.length ? `, also ${domain.aliases.join(', ')}` : ''}\n${domain.path}\n${domain.format.toUpperCase()}: ${domain.active_count} of ${domain.flow_count} flows write${domain.description ? `\n${domain.description}` : ''}`;
-      return `<button type="button" class="mxe-row${openNow ? ' active' : ''}" data-mxe-domain="${esc(domain.id)}" aria-pressed="${openNow}" title="${esc(title)}">
+      return `<button type="button" class="mxe-row${openNow ? ' active' : ''}" data-mxe-domain="${escapeMarkup(domain.id)}" aria-pressed="${openNow}" title="${escapeMarkup(title)}">
         <i class="mxe-lamp${live ? ' lit' : ''}"></i>${dotName(domain.label, DOMAIN_COLUMNS, '', openNow ? 'green' : 'red')}
         <span class="mxe-meta">${domain.format.toUpperCase()} ${domain.active_count}/${domain.flow_count}</span></button>`;
     }).join('');
@@ -239,9 +239,9 @@ export class MxlExplorerView {
       this.signature.flows = signature;
       list.innerHTML = rows.map((flow) => {
         const title = `${flow.label} (${flow.id})\n${flow.media_type}, ${flow.format.toUpperCase()}${flow.active ? '' : '\nnot writing'}`;
-        return `<button type="button" class="mxe-row${isPick(flow) ? ' active' : ''}" data-mxe-flow="${esc(flow.id)}" aria-pressed="${isPick(flow)}" title="${esc(title)}">
+        return `<button type="button" class="mxe-row${isPick(flow) ? ' active' : ''}" data-mxe-flow="${escapeMarkup(flow.id)}" aria-pressed="${isPick(flow)}" title="${escapeMarkup(title)}">
           <i class="mxe-lamp${flow.active ? ' lit' : ''}"></i>${dotName(nameOf(flow), FLOW_COLUMNS, '', isPick(flow) ? 'green' : 'red')}
-          <span class="mxe-meta">${esc(shape(flow))}</span><span class="mxe-age" data-mxe-age></span></button>`;
+          <span class="mxe-meta">${escapeMarkup(shape(flow))}</span><span class="mxe-age" data-mxe-age></span></button>`;
       }).join('');
     }
     const ages = list.querySelectorAll('[data-mxe-age]');
