@@ -34,9 +34,86 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
-      "parameters": []
+      "parameters": [],
+      "blocks": [
+        {
+          "name": "X67/source",
+          "label": "MXL FLOW",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "X67/queue",
+          "label": "QUEUE",
+          "role": "delay",
+          "parameters": []
+        },
+        {
+          "name": "X67/servo",
+          "label": "RATE SERVO",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "X67/packet",
+          "label": "L24 RTP PACKETS",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "X67/quality",
+          "label": "LINE QUALITY",
+          "role": "processor",
+          "parameters": []
+        },
+        {
+          "name": "X67/send",
+          "label": "AES67 SEND",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "X67/announce",
+          "label": "ANNOUNCE",
+          "role": "control",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "X67/source",
+          "destination": "X67/queue",
+          "control": false
+        },
+        {
+          "source": "X67/queue",
+          "destination": "X67/servo",
+          "control": false
+        },
+        {
+          "source": "X67/servo",
+          "destination": "X67/packet",
+          "control": false
+        },
+        {
+          "source": "X67/packet",
+          "destination": "X67/quality",
+          "control": false
+        },
+        {
+          "source": "X67/quality",
+          "destination": "X67/send",
+          "control": false
+        },
+        {
+          "source": "X67/announce",
+          "destination": "X67/send",
+          "control": true
+        }
+      ]
     },
     {
       "plugin": "mxl-explorer",
@@ -52,9 +129,150 @@
       "resources": [
         "ResourceList",
         "DeviceInfo",
-        "State"
+        "State",
+        "X-Blocks"
       ],
-      "parameters": []
+      "parameters": [],
+      "blocks": [
+        {
+          "name": "X700/domains",
+          "label": "MXL DOMAINS",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "X700/scan",
+          "label": "FLOW SCAN",
+          "role": "detector",
+          "parameters": []
+        },
+        {
+          "name": "X700/lists",
+          "label": "DOMAIN AND FLOW LISTS",
+          "role": "output",
+          "parameters": []
+        },
+        {
+          "name": "X700/pick",
+          "label": "PICKED FLOW",
+          "role": "control",
+          "parameters": []
+        },
+        {
+          "name": "X700/reader",
+          "label": "FLOW READER",
+          "role": "input",
+          "parameters": []
+        },
+        {
+          "name": "X700/peak",
+          "label": "SAMPLE PEAK",
+          "role": "meter",
+          "parameters": []
+        },
+        {
+          "name": "X700/true",
+          "label": "TRUE PEAK",
+          "role": "meter",
+          "parameters": []
+        },
+        {
+          "name": "X700/weight",
+          "label": "K WEIGHTING",
+          "role": "filter",
+          "parameters": []
+        },
+        {
+          "name": "X700/loudness",
+          "label": "LOUDNESS",
+          "role": "meter",
+          "parameters": []
+        },
+        {
+          "name": "X700/history",
+          "label": "HISTORY",
+          "role": "store",
+          "parameters": []
+        },
+        {
+          "name": "X700/flow",
+          "label": "FLOW READOUT",
+          "role": "output",
+          "parameters": []
+        }
+      ],
+      "connections": [
+        {
+          "source": "X700/domains",
+          "destination": "X700/scan",
+          "control": false
+        },
+        {
+          "source": "X700/scan",
+          "destination": "X700/lists",
+          "control": false
+        },
+        {
+          "source": "X700/domains",
+          "destination": "X700/reader",
+          "control": false
+        },
+        {
+          "source": "X700/reader",
+          "destination": "X700/peak",
+          "control": false
+        },
+        {
+          "source": "X700/peak",
+          "destination": "X700/flow",
+          "control": false
+        },
+        {
+          "source": "X700/reader",
+          "destination": "X700/true",
+          "control": false
+        },
+        {
+          "source": "X700/true",
+          "destination": "X700/flow",
+          "control": false
+        },
+        {
+          "source": "X700/reader",
+          "destination": "X700/weight",
+          "control": false
+        },
+        {
+          "source": "X700/weight",
+          "destination": "X700/loudness",
+          "control": false
+        },
+        {
+          "source": "X700/loudness",
+          "destination": "X700/flow",
+          "control": false
+        },
+        {
+          "source": "X700/loudness",
+          "destination": "X700/history",
+          "control": false
+        },
+        {
+          "source": "X700/history",
+          "destination": "X700/flow",
+          "control": false
+        },
+        {
+          "source": "X700/pick",
+          "destination": "X700/reader",
+          "control": true
+        },
+        {
+          "source": "X700/scan",
+          "destination": "X700/pick",
+          "control": true
+        }
+      ]
     }
   ]
 }

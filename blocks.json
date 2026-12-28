@@ -1,0 +1,228 @@
+{
+ "format": 1,
+ "devices": [
+  {
+   "device": "X700",
+   "title": "MXL Domains, Flows and Flow",
+   "plugin": "mxl-explorer",
+   "source": [
+    "rust/src/lib.rs",
+    "rust/src/scan.rs",
+    "rust/src/meter.rs",
+    "rust/src/loudness.rs",
+    "rust/src/truepeak.rs",
+    "rust/src/gstreamer.rs",
+    "web/explorer.ts"
+   ],
+   "blocks": [
+    {
+     "id": "domains",
+     "label": "MXL DOMAINS",
+     "role": "input",
+     "does": "the domain folders under the shared memory base"
+    },
+    {
+     "id": "scan",
+     "label": "FLOW SCAN",
+     "role": "detector",
+     "does": "at most once a second; a flow is active while its last write is under 2 s old"
+    },
+    {
+     "id": "lists",
+     "label": "DOMAIN AND FLOW LISTS",
+     "role": "output",
+     "does": "GET /api/mxl/explorer"
+    },
+    {
+     "id": "pick",
+     "label": "PICKED FLOW",
+     "role": "control",
+     "does": "asking for a flow starts its meter; it stops 5 s after the last ask; 16 meters, 4 through GStreamer"
+    },
+    {
+     "id": "reader",
+     "label": "FLOW READER",
+     "role": "input",
+     "does": "a Tap ring file is read every 50 ms; an MXL flow by gst-launch with mxlsrc"
+    },
+    {
+     "id": "peak",
+     "label": "SAMPLE PEAK",
+     "role": "meter",
+     "does": "for each channel, dBFS"
+    },
+    {
+     "id": "true",
+     "label": "TRUE PEAK",
+     "role": "meter",
+     "does": "4 times oversampled with 12 taps a phase, dBTP"
+    },
+    {
+     "id": "weight",
+     "label": "K WEIGHTING",
+     "role": "filter",
+     "does": "shelf and high-pass; 6 channel flows drop channel 4 and weigh channels 5 and 6 by 1.41"
+    },
+    {
+     "id": "loudness",
+     "label": "LOUDNESS",
+     "role": "meter",
+     "does": "momentary 400 ms and short term 3 s, LUFS"
+    },
+    {
+     "id": "history",
+     "label": "HISTORY",
+     "role": "store",
+     "does": "a point every 200 ms, 5 minutes"
+    },
+    {
+     "id": "flow",
+     "label": "FLOW READOUT",
+     "role": "output",
+     "does": "GET /api/mxl/explorer/flow"
+    }
+   ],
+   "connections": [
+    [
+     "domains",
+     "scan"
+    ],
+    [
+     "scan",
+     "lists"
+    ],
+    [
+     "domains",
+     "reader"
+    ],
+    [
+     "reader",
+     "peak"
+    ],
+    [
+     "peak",
+     "flow"
+    ],
+    [
+     "reader",
+     "true"
+    ],
+    [
+     "true",
+     "flow"
+    ],
+    [
+     "reader",
+     "weight"
+    ],
+    [
+     "weight",
+     "loudness"
+    ],
+    [
+     "loudness",
+     "flow"
+    ],
+    [
+     "loudness",
+     "history"
+    ],
+    [
+     "history",
+     "flow"
+    ],
+    [
+     "pick",
+     "reader",
+     "control"
+    ],
+    [
+     "scan",
+     "pick",
+     "control"
+    ]
+   ]
+  },
+  {
+   "device": "X67",
+   "title": "MXL Transmitter: MXL flows out as AES67",
+   "plugin": "aes67",
+   "source": [
+    "../../apps/aes67/src/lib.rs",
+    "../../apps/aes67/src/sender.rs",
+    "../../apps/aes67/src/quality.rs"
+   ],
+   "blocks": [
+    {
+     "id": "source",
+     "label": "MXL FLOW",
+     "role": "input",
+     "does": "one engine flow for each transmitter, or a receiver fold-down"
+    },
+    {
+     "id": "queue",
+     "label": "QUEUE",
+     "role": "delay",
+     "does": "preroll before playing; trimmed back when too long; silence after 2 s with no audio"
+    },
+    {
+     "id": "servo",
+     "label": "RATE SERVO",
+     "role": "processor",
+     "does": "drops or repeats a frame to follow the writer of the flow"
+    },
+    {
+     "id": "packet",
+     "label": "L24 RTP PACKETS",
+     "role": "processor",
+     "does": "RTP (Real-time Transport Protocol) 24 bit, 48 frames at 48 kHz; TAI (International Atomic Time) timestamps"
+    },
+    {
+     "id": "quality",
+     "label": "LINE QUALITY",
+     "role": "processor",
+     "does": "GOOD as is; BAD and UGLY lose, delay, reorder and double packets on purpose"
+    },
+    {
+     "id": "send",
+     "label": "AES67 SEND",
+     "role": "output",
+     "does": "multicast 239.69.host.N; a GStreamer twin on N+100"
+    },
+    {
+     "id": "announce",
+     "label": "ANNOUNCE",
+     "role": "control",
+     "does": "SAP (Session Announcement Protocol) every 30 s, and RAVENNA Bonjour with RTSP (Real Time Streaming Protocol)"
+    }
+   ],
+   "connections": [
+    [
+     "source",
+     "queue"
+    ],
+    [
+     "queue",
+     "servo"
+    ],
+    [
+     "servo",
+     "packet"
+    ],
+    [
+     "packet",
+     "quality"
+    ],
+    [
+     "quality",
+     "send"
+    ],
+    [
+     "announce",
+     "send",
+     "control"
+    ]
+   ]
+  }
+ ]
+}

@@ -1,5 +1,62 @@
 # X700 MXL DOMAIN EXPLORER: the MXL domains and flows on this machine
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### X700 MXL Domains, Flows and Flow
+
+```mermaid
+flowchart LR
+    X700__domains(["MXL DOMAINS"])
+    X700__scan>"FLOW SCAN"]
+    X700__lists(["DOMAIN AND FLOW LISTS"])
+    X700__pick[["PICKED FLOW"]]
+    X700__reader(["FLOW READER"])
+    X700__peak>"SAMPLE PEAK"]
+    X700__true>"TRUE PEAK"]
+    X700__weight["K WEIGHTING"]
+    X700__loudness>"LOUDNESS"]
+    X700__history[("HISTORY")]
+    X700__flow(["FLOW READOUT"])
+    X700__domains --> X700__scan
+    X700__scan --> X700__lists
+    X700__domains --> X700__reader
+    X700__reader --> X700__peak
+    X700__peak --> X700__flow
+    X700__reader --> X700__true
+    X700__true --> X700__flow
+    X700__reader --> X700__weight
+    X700__weight --> X700__loudness
+    X700__loudness --> X700__flow
+    X700__loudness --> X700__history
+    X700__history --> X700__flow
+    X700__pick -.-> X700__reader
+    X700__scan -.-> X700__pick
+```
+
+### X67 MXL Transmitter: MXL flows out as AES67
+
+```mermaid
+flowchart LR
+    X67__source(["MXL FLOW"])
+    X67__queue["QUEUE"]
+    X67__servo["RATE SERVO"]
+    X67__packet["L24 RTP PACKETS"]
+    X67__quality["LINE QUALITY"]
+    X67__send(["AES67 SEND"])
+    X67__announce[["ANNOUNCE"]]
+    X67__source --> X67__queue
+    X67__queue --> X67__servo
+    X67__servo --> X67__packet
+    X67__packet --> X67__quality
+    X67__quality --> X67__send
+    X67__announce -.-> X67__send
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
