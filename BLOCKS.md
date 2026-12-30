@@ -1,4 +1,4 @@
-# Block diagrams: MXL-Explorer.WBSps.ca
+# Block diagrams: SUB MODULE - MXL-Explorer.WBSps.ca
 
 Written from `blocks.json` by `tools/block_diagrams.py`; do not edit by hand. Solid lines: audio or data. Dotted lines: side chain or control.
 
@@ -51,7 +51,7 @@ flowchart LR
 
 ## X67 MXL Transmitter: MXL flows out as AES67
 
-Read from: [../../apps/aes67/src/lib.rs](../../apps/aes67/src/lib.rs), [../../apps/aes67/src/sender.rs](../../apps/aes67/src/sender.rs), [../../apps/aes67/src/quality.rs](../../apps/aes67/src/quality.rs)
+Read from: [apps/aes67/src/lib.rs](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/blob/main/apps/aes67/src/lib.rs), [apps/aes67/src/sender.rs](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/blob/main/apps/aes67/src/sender.rs), [apps/aes67/src/quality.rs](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/blob/main/apps/aes67/src/quality.rs)
 
 ```mermaid
 flowchart LR

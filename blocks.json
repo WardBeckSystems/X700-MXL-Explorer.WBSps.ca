@@ -148,9 +148,9 @@
    "title": "MXL Transmitter: MXL flows out as AES67",
    "plugin": "aes67",
    "source": [
-    "../../apps/aes67/src/lib.rs",
-    "../../apps/aes67/src/sender.rs",
-    "../../apps/aes67/src/quality.rs"
+    "https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/blob/main/apps/aes67/src/lib.rs",
+    "https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/blob/main/apps/aes67/src/sender.rs",
+    "https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/blob/main/apps/aes67/src/quality.rs"
    ],
    "blocks": [
     {
