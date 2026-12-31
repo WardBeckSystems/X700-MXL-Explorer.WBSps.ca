@@ -30,7 +30,8 @@ impl Plugin for ExplorerPlugin {
             writes: vec![],
             reads,
             endpoints: vec!["/api/mxl/explorer".into(), "/api/mxl/explorer/flow".into()],
-            extra: serde_json::Value::Null,
+            // one input place, listed also while no flow is metered (XTM (Ward-Beck XTM console) issue 260)
+            extra: serde_json::json!({"input_places": 1}),
         }]
     }
     /// Answers the two GETs. Why: the face polls them; a GET only reads (the meters start and stop by themselves).
