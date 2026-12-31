@@ -293,33 +293,7 @@ Hold the model number X700 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#mxlexplorer](https://xtm.wbsps.ca/#mxlexplorer) and [#mxl](https://xtm.wbsps.ca/#mxl). The [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap) must run on the same computer.
 
-**X700 MXL Domains**
-
-1. PUSH NEXT to see more domains.
-2. PICK a domain. Its name turns green.
-3. WATCH its flows in the list beside it.
-
-**X700 MXL Flows**
-
-1. PICK a domain in the list before it.
-2. PUSH NEXT to see more flows.
-3. PICK a flow. Its name turns green.
-4. WATCH its lamp. Green means the flow writes.
-
-**X700 MXL Flow**
-
-1. PICK a flow in the list before it.
-2. WATCH LAST WRITE. It stays small while live.
-3. WATCH PEAK. Each channel has a bar.
-4. WATCH M and S, the loudness in LUFS.
-
-**X67 MXL Transmitter**
-
-1. WATCH the bars move with the sound.
-2. PUSH the yellow screen to type a name.
-3. PUSH the meter to open its keys.
-4. PUSH TX to send the flow as AES67.
-5. WATCH TX light. The flow is on air.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 ## Controls
