@@ -85,6 +85,187 @@ Each face carries the number X700, top right. The name at its foot tells them ap
 | **X700 FLOWS** | A row for each flow of the open domain. |
 | **X700 FLOW** | The picked flow: its fields, its peaks, its loudness and 5 minutes of history. |
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+- X700 MXL Domains
+- X700 MXL Flows
+- X700 MXL Flow
+- X67 MXL Transmitter
+
+### X700 MXL Domains
+
+#### What it is for
+
+This module lists the MXL domains of this computer. MXL (Media eXchange Layer) is a way for programs on one computer to share sound and pictures in memory. A domain is a folder of flows.
+
+#### How it works
+
+Start here, then go to the right: pick a domain, then a flow, then read the flow. The explorer only reads. It cannot change or stop a flow. The numbers beside a domain show how many flows write now and how many there are.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Domain list** | Shows each domain. The lamp is green while a flow of the domain writes. Click a domain to open it, and its name turns green. |
+| 2 | **BACK** | Shows the page before. |
+| 3 | **Page** | Shows the page and the number of pages. |
+| 4 | **NEXT** | Shows the next page. |
+| 5 | **GSTREAMER line** | Shows if the Tap can read the flows of other makers: MXLSRC READY, NO MXLSRC or NOT FOUND. |
+
+#### How to find the flows of another program
+
+1. Start the other program.
+2. Look for its domain in the list.
+3. Push NEXT if the list has more pages.
+4. Click the domain.
+5. Read its flows in the module FLOWS.
+
+**Result:** The name of the domain is green and its flows are in the next module.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The alarm shows NO TAP or NO EXPLORER. | The Audio Tap does not run, or it has no explorer. | Start the newest Ward-Beck Audio Tap. |
+| The GSTREAMER line shows NO MXLSRC or NOT FOUND. | The part that reads official MXL flows is not on this computer. | Install GStreamer with the MXL plugin. The Ward-Beck flows work without it. |
+| A domain has a dark lamp. | No flow in it writes now. | Start the program that makes the flows. |
+
+### X700 MXL Flows
+
+#### What it is for
+
+This module lists the flows of the open domain. Use it to see which flows live and which have stopped.
+
+#### How it works
+
+Each row is one flow with its format, for example 48K 2CH, and the time since the last write. A flow that works has a green lamp and a very short time. The list belongs to the domain that you picked in the module DOMAINS.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Flow list** | Shows each flow: a lamp, the name, the format and the time since the last write. Click a flow to read it. |
+| 2 | **BACK** | Shows the page before. |
+| 3 | **Page** | Shows the page and the number of pages. |
+| 4 | **NEXT** | Shows the next page. |
+
+#### How to find a flow that has stopped
+
+1. Pick the domain in the module DOMAINS.
+2. Look for a dark lamp in the flow list.
+3. Read the time since the last write.
+4. Push NEXT and do the same on each page.
+
+**Result:** You know the name of the flow, so you know which program to look at.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The list is empty. | No domain is open, or the domain has no flows. | Click a domain in the module before it. |
+| A flow that you need is not there. | Its program does not run, or it writes in another domain. | Start the program, then look in the other domains. |
+| The alarm shows NO TAP or NO EXPLORER. | The Audio Tap does not run, or it has no explorer. | Start the newest Ward-Beck Audio Tap. |
+
+### X700 MXL Flow
+
+#### What it is for
+
+This module reads one flow: its format, how often it writes, its peaks and its loudness. Use it to prove that a flow is alive and has sound.
+
+#### How it works
+
+Pick a flow in the module FLOWS. The upper lines show the state of the flow. The bars show the peak of up to 8 channels. M and S are loudness in LUFS (loudness units relative to full scale): M over 400 ms and S over 3 s. The graph keeps five minutes.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Flow name** | Shows the flow that you read. PICK A FLOW means that none is picked. |
+| 2 | **FORMAT** | Shows if it is a Ward-Beck flow or an official MXL flow. |
+| 3 | **RATE** | Shows the sample rate and the channels, or the picture rate of a video flow. |
+| 4 | **LAST WRITE** | Shows the time since the program last wrote. |
+| 5 | **WRITES/S** | Shows how many times each second the program writes. |
+| 6 | **SAMPLES/S** | Shows the measured sample rate. |
+| 7 | **LAST READ** | Shows the time since another program last read an official flow. |
+| 8 | **METER** | Shows how the Tap reads the flow for the bars. |
+| 9 | **PEAK** | Shows a bar for each channel. The mark on the bar is the true peak. |
+| 10 | **M** | Shows the momentary loudness, over 400 ms. |
+| 11 | **S** | Shows the short-term loudness, over 3 s. |
+| 12 | **Graph** | Shows M in green and S in yellow over five minutes, from −60 to 0 LUFS. The dashed line is −23 LUFS. |
+
+#### How to prove that a flow has good sound
+
+1. Click the flow in the module FLOWS.
+2. Make sure that LAST WRITE stays short.
+3. Compare SAMPLES/S with RATE.
+4. Look at PEAK and make sure that each channel moves.
+5. Read S.
+
+**Result:** The flow lives, its rate is correct and you know its loudness.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| LAST WRITE goes up and up. | The program of the flow stopped. | Start that program again. |
+| The bars do not move, but LAST WRITE is short. | The flow lives and carries silence. | Look at the input of the program that makes the flow. |
+| PEAK is empty for an official flow. | The Tap cannot read it without GStreamer. | Read METER here and the GSTREAMER line in the module DOMAINS. |
+
+### X67 MXL Transmitter
+
+#### What it is for
+
+The X67 sends flows of the console to the network as AES67, a standard for sound over a network. One module holds four transmitters.
+
+#### How it works
+
+Each quarter of the module is one flow with its level bars, its name and an ON key. The number at the top is that of the first of the four. The module groups flows of one kind, and each group has its own yellow name. The meter opens more keys and a row of standards. Nothing goes to the network until you push ON or TX.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Group name** | Shows the name of the group in yellow, 8 characters at most. Click it to write another name. |
+| 2 | **Level bars** | Show one bar for each channel. Click them to open or close the keys below. |
+| 3 | **Transmitter name** | Shows the name in yellow, 16 characters at most. Click it to write your own. An empty name brings back the name of the source. |
+| 4 | **ON** | Starts or stops the transmitter. It is lit while the transmitter sends. |
+| 5 | **Source line** | Shows what the flow is. |
+| 6 | **TX** | Behind the level bars. Does the same as ON. |
+| 7 | **SDP** | Behind the level bars. Copies the SDP (Session Description Protocol), the text that a receiver needs to find the stream. |
+| 8 | **ID** | Behind the level bars. Copies the name of the MXL flow and how a program can read it. |
+| 9 | **Standards** | Behind the level bars. Light for each standard that the transmitter follows now: MXL, AES67, ST 2110-30, SAP, IPMX and GST. |
+
+#### How to send a flow to a receiver on the network
+
+1. Find the transmitter by its name.
+2. Look at its bars and make sure that it has sound.
+3. Push ON.
+4. Look for the name in the list of the receiver.
+
+**Result:** ON is lit and the receiver has the sound.
+
+#### How to connect a receiver that does not find the stream
+
+1. Push ON.
+2. Click the bars to open the keys.
+3. Push SDP.
+4. Paste the text into the receiver.
+
+**Result:** The receiver knows the address, the port and the format.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The name is replaced by a blinking yellow alarm. | The Audio Tap did not accept the last push of ON. | Look at the install profile in SETTINGS. The profile must let the Tap transmit. |
+| ON is lit but looks dim. | The source gives no sound, so the transmitter sends silence or nothing. | Hold the pointer on ON for the reason. Then start the source. |
+| A quarter is dark. | Its flow does not exist yet. | Pick a source on the module that makes the flow. |
+| A screen shows NO TAP. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap. |
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
