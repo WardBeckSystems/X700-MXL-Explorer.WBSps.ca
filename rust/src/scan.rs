@@ -97,6 +97,9 @@ fn rate_of(value: &Value) -> Option<f64> {
     (numerator > 0.0 && denominator > 0.0).then_some(numerator / denominator)
 }
 
+/// The most channels of a flow. Why: another program writes the number, and each channel takes memory in a meter.
+const MOST_CHANNELS: usize = 1024;
+
 /// Reads a flow's `flow_def.json` in the given format.
 ///
 /// Why: the scan and the meters need the flow's id, label, rate and width. Errors give None, and the flow is not
@@ -110,13 +113,23 @@ pub fn parse_definition(text: &str, format: Format, folder: &Path) -> Option<Flo
     };
     let id = if id.is_empty() { folder.file_name()?.to_string_lossy().trim_end_matches(".mxl-flow").to_string() } else { id };
     let rate = definition.get("sample_rate").and_then(rate_of).or_else(|| definition.get("grain_rate").and_then(rate_of));
+    // The id becomes an argument of gst-launch-1.0, and a word of its own there could start another element.
+    if id.chars().any(|character| character.is_whitespace() || character.is_control() || matches!(character, '!' | '"' | '\'' | '\\')) {
+        return None;
+    }
+    let channels = definition.get("channel_count").and_then(Value::as_u64).unwrap_or(0) as usize;
+    let sound = text_of("media_type").starts_with("audio") || definition.get("sample_rate").is_some();
+    // the meter holds memory for each channel and for a time at the rate
+    if channels > MOST_CHANNELS || sound && rate.is_some_and(|rate| !(1_000.0..=768_000.0).contains(&rate)) {
+        return None;
+    }
     Some(FlowDefinition {
         label: if text_of("label").is_empty() { id.clone() } else { text_of("label") },
         id,
         description: text_of("description"),
         media_type: text_of("media_type"),
         rate,
-        channels: definition.get("channel_count").and_then(Value::as_u64).unwrap_or(0) as usize,
+        channels,
         buffer_length: definition.get("buffer_length").and_then(Value::as_u64).unwrap_or(0) as usize,
         domain_label: text_of("domain_label"),
         format,
@@ -395,6 +408,15 @@ mod tests {
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
         folder
+    }
+
+    /// A definition that no real flow has is not listed.
+    #[test]
+    fn a_definition_out_of_range_is_not_listed() {
+        let read = |id: &str, channels: u64, rate: f64| parse_definition(&json!({"id": id, "media_type": "audio/float32", "sample_rate": rate, "channel_count": channels}).to_string(), Format::Mxl, Path::new("/nowhere/x.mxl-flow")).is_some();
+        assert!(read("25030044-0440-4417-1000-000000000002", 64, 48_000.0));
+        assert!(!read("a", 1 << 40, 48_000.0) && !read("a", 2, 1e12) && !read("a", 2, 0.001));
+        assert!(!read("a ! filesink location=/x", 2, 48_000.0));
     }
 
     #[test]
