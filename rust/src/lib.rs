@@ -5,7 +5,7 @@
 //! The user asked for it (user, 2026-12-12: "have a look at the MXL engine and be sure that there is a domain
 //! explorer", "this requires the G-streamer input").
 //!
-//! * `GET /api/mxl/explorer`: the domains under the shared-memory base (`wbs_common::shm_base()`, Linux
+//! * `GET /api/mxl/explorer`: the domains under the shared-memory base (`wbs_common::shared_memory_base()`, Linux
 //!   `/dev/shm/mxl`), each flow with its state (scan.rs), and GStreamer's state (gstreamer.rs). The scan runs at most once
 //!   a second, and only while GETs come.
 //! * `GET /api/mxl/explorer/flow?domain=<id>&flow=<id>[&since=<n>]`: one flow, with its peaks, its momentary and
@@ -49,7 +49,7 @@ fn state() -> &'static Mutex<State> {
 /// The shared-memory base. Why: `WBS_SHM_BASE` moves it (the tests, other operating systems); the scan reads all
 /// domains there.
 pub fn base() -> PathBuf {
-    PathBuf::from(wbs_common::shm_base())
+    PathBuf::from(wbs_common::shared_memory_base())
 }
 
 /// Scans again when the last scan is older than 1 second.
@@ -59,7 +59,7 @@ fn fresh(scan_state: &mut State) {
     if scan_state.at.is_some_and(|at| at.elapsed() < Duration::from_secs(1)) {
         return;
     }
-    let now_tai = wbs_common::current_tai_ns();
+    let now_tai = wbs_common::current_tai_nanoseconds();
     let mut scanner = std::mem::take(&mut scan_state.scanner);
     scan_state.domains = scanner.domains(&base());
     scan_state.flows = scan_state.domains.iter().map(|domain| domain.flows.iter().map(|flow| scanner.state(flow, now_tai)).collect()).collect();
@@ -72,7 +72,7 @@ fn fresh(scan_state: &mut State) {
 /// Why: the DOMAINS and FLOWS modules list them. With `domain=<id>`, only that domain lists its flows (the others
 /// give their counts), so the poll of a 400-flow machine stays small.
 pub fn explorer(query: &str) -> Value {
-    let only = wbs_plugin::reply::qs_first(query, "domain");
+    let only = wbs_plugin::reply::query_value(query, "domain");
     let mut scan_state = state().lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     fresh(&mut scan_state);
     let domains: Vec<Value> = scan_state
@@ -146,12 +146,12 @@ fn want(domain_id: &str, id: &str) -> bool {
 /// reads it, so it is the flow's first want (`want`): a module's output that nothing else takes has a meter too
 /// (XTM.WBSps.ca#165: the OUT meter of a board stayed SILENT).
 pub fn flow(query: &str) -> Result<Value, String> {
-    let query_value = |key| wbs_plugin::reply::qs_first(query, key).unwrap_or_default();
+    let query_value = |key| wbs_plugin::reply::query_value(query, key).unwrap_or_default();
     let (domain_id, id) = (query_value("domain"), query_value("flow"));
     if domain_id.is_empty() || id.is_empty() {
         return Err("domain and flow are needed".into());
     }
-    let since = wbs_plugin::reply::qs_first(query, "since").and_then(|text| text.parse::<u64>().ok());
+    let since = wbs_plugin::reply::query_value(query, "since").and_then(|text| text.parse::<u64>().ok());
     let (definition, folder, mut reply) = match listed(&domain_id, &id) {
         Err(_) if want(&domain_id, &id) => listed(&domain_id, &id)?,
         found => found?,

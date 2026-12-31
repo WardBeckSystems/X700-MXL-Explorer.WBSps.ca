@@ -429,7 +429,7 @@ mod tests {
         let flow = base.join("domain-wbs").join("wbs-tone");
         std::fs::create_dir_all(&flow).unwrap();
         std::fs::write(flow.join("flow_def.json"), r#"{"flow_id":"wbs-tone","label":"TONE","media_type":"audio/float32","sample_rate":48000,"channel_count":2,"buffer_length":4800}"#).unwrap();
-        let tai = wbs_common::current_tai_ns();
+        let tai = wbs_common::current_tai_nanoseconds();
         let mut header = vec![0u8; 64];
         header[0..4].copy_from_slice(&WBS_MAGIC.to_le_bytes());
         header[8..12].copy_from_slice(&100u32.to_le_bytes());
